@@ -139,6 +139,20 @@ class GiteeConnectionConfigTest {
     }
     
     @Test
+    void rendersSavedCredentialBeforeAsyncFill() throws Exception {
+        jenkins.get(GiteeConnectionConfig.class).addConnection(
+                new GiteeConnection("gitee", giteeUrl, API_TOKEN_ID, new GiteeV5ClientBuilder(), false, 10, 10));
+
+        try (var client = jenkins.createWebClient()) {
+            // Inspect the initial selection before select.js populates the credentials list.
+            client.getOptions().setJavaScriptEnabled(false);
+            var page = client.goTo("manage/configure");
+            var options = page.getByXPath("//select[@name='_.apiTokenId']/option[@value='" + API_TOKEN_ID + "']");
+            assertThat(options.size(), is(1));
+        }
+    }
+
+    @Test
     void setConnectionsTest() {
         GiteeConnection connection1 =
                 new GiteeConnection("1", "http://localhost", null, new GiteeV5ClientBuilder(), false, 10, 10);
